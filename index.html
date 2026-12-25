@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="zapfsaeule-180.png">
+<link rel="icon" href="zapfsaeule-180.png">
 <style>
 :root{color-scheme:dark;--accent:#1ba1e2;--tile:#1c1c1c;--muted:#bdbdbd;--best:#008a00}
 *{box-sizing:border-box;border-radius:0;-webkit-tap-highlight-color:transparent}
@@ -75,7 +75,10 @@ input{width:100%;font:16px ui-monospace,Menlo,monospace;padding:12px;border:2px 
 .tiles .right{margin-top:auto;display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:600}
 .tiles .addr,.tiles .dist{color:inherit}
 .tiles .right .dist{font-size:15px}
-.p0 a.station{background:#008a00}.p1 a.station{background:#0072c6}.p2 a.station{background:#b85c00}.p3 a.station{background:#c50f1f}
+.best+.best{margin-top:6px}
+.best .right{font-size:15px}
+.p0 a.station{background:#008a00}.p1 a.station{background:#ffc40d}.p2 a.station{background:#c50f1f}
+.p1 a.station,.p1 a.station *{color:#000}
 </style>
 </head>
 <body>
@@ -169,8 +172,11 @@ function render(){
   const open = near.filter(s => s.open && s.price).sort((a, b) => a.price - b.price || a.dist - b.dist);
   const rest = near.filter(s => !(s.open && s.price)).sort((a, b) => a.dist - b.dist);
   if (open.length){
-    box.append(el('h2', '', 'Am günstigsten')); const b = el('div', 'best'); b.append(station(open[0], true)); box.append(b);
-    if (open.length > 1){ box.append(el('h2', '', 'Weitere Tankstellen')); const ul = el('ul', 'tiles'), base = open[0].price; open.slice(1).forEach(s => { const c = cents(s, base), li = el('li', c < 1 ? 'p0' : c <= 2 ? 'p1' : c <= 5 ? 'p2' : 'p3'); li.append(station(s, false, base)); ul.append(li); }); box.append(ul); }
+    box.append(el('h2', '', 'Am günstigsten')); const base = open[0].price;
+    // Preisklassen: grün bis 2 ct über dem günstigsten Preis, gelb bis 5 ct, rot darüber.
+    const tier = s => { const c = cents(s, base); return c <= 2 ? 'p0' : c <= 5 ? 'p1' : 'p2'; };
+    open.slice(0, 2).forEach((s, i) => { const b = el('div', 'best ' + tier(s)); b.append(i ? station(s, false, base) : station(s, true)); box.append(b); });
+    if (open.length > 2){ box.append(el('h2', '', 'Weitere nach Entfernung')); const ul = el('ul', 'tiles'); open.slice(2).sort((a, b) => a.dist - b.dist).forEach(s => { const li = el('li', tier(s)); li.append(station(s, false, base)); ul.append(li); }); box.append(ul); }
   } else {
     const e = el('div', 'empty'); e.append(el('p', '', 'Keine offene Tankstelle mit E10-Preis im Umkreis von ' + radius + ' km.'));
     if (radius < 25){ const b = el('button', 'primary', 'Umkreis vergrößern'); b.onclick = () => setRadius(radius === 5 ? 10 : 25); e.append(b); }
