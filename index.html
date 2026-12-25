@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://creativecommons.tankerkoenig.de; base-uri 'none'; form-action 'none'">
+<title>Benzinpreise</title>
+<meta name="apple-mobile-web-app-title" content="Benzinpreise">
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101513" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f4;--card:#fff;--ink:#14201b;--muted:#5b6862;--line:#dfe5e2;--best:#0b5f46;--on-best:#fff;--best-muted:#c9e4da;--warn-bg:#fff0cc;--warn-ink:#5c4300}
+@media (prefers-color-scheme:dark){:root{--bg:#101513;--card:#1a211e;--ink:#eef3f0;--muted:#a0ada7;--line:#2b3531;--best:#0f6d51;--warn-bg:#3d3012;--warn-ink:#ffe3a0}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2f8f70;outline-offset:2px}
+.icon{width:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.actions{display:flex;margin-right:-8px}
+.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.busy svg{animation:none;opacity:.4}}
+#status{color:var(--muted);font-size:15px;margin:2px 0 14px;min-height:20px}
+.radius{display:grid;grid-template-columns:repeat(3,1fr);background:var(--line);border-radius:12px;padding:3px;margin-bottom:14px}
+.radius button{border-radius:10px;font-size:16px}
+.radius [aria-pressed=true]{background:var(--card);font-weight:600}
+.notice{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:15px}
+.notice button{text-decoration:underline;padding:0;font-weight:600}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;overflow:hidden}
+li+li{border-top:1px solid var(--line)}
+a.station{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:13px 16px;color:inherit;text-decoration:none}
+a.station:active{opacity:.65}
+.name{font-weight:600;overflow-wrap:anywhere}
+.addr,.dist,.diff{color:var(--muted);font-size:15px}
+.addr{overflow-wrap:anywhere}
+.price{font-size:25px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;line-height:1.1}
+.price sup{font-size:.58em;vertical-align:.62em;line-height:0;margin-left:1px}
+.right{text-align:right;white-space:nowrap}
+.best{border-radius:18px;background:var(--best);color:var(--on-best);margin-bottom:12px;overflow:hidden}
+.best a.station{padding:18px 18px 16px}
+.best .name{font-size:20px}
+.best .price{font-size:42px}
+.best .addr,.best .dist{color:var(--best-muted)}
+.go{grid-column:1/-1;margin-top:12px;background:#fff;color:#0b5f46;text-align:center;border-radius:12px;padding:12px;font-weight:600}
+.empty{background:var(--card);border-radius:16px;padding:22px 18px}
+.empty p{margin:0 0 12px}
+.primary{background:var(--best);color:#fff;border-radius:12px;padding:0 18px;font-weight:600;width:100%}
+.more{width:100%;color:var(--muted);margin-top:8px;font-size:15px}
+.closed{opacity:.72;margin-top:4px}
+footer{color:var(--muted);font-size:13px;margin-top:18px;text-align:center}
+footer a{color:inherit}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(92vw,440px);padding:20px}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 6px;font-size:21px}
+dialog p{margin:0 0 14px;color:var(--muted);font-size:15px}
+label{font-weight:600;font-size:15px}
+input{width:100%;font:16px ui-monospace,Menlo,monospace;padding:12px;border:1px solid var(--muted);border-radius:10px;background:var(--bg);color:var(--ink);margin:6px 0 4px}
+#keyError{color:#b3261e;font-size:15px;min-height:20px;margin:0 0 8px}
+@media (prefers-color-scheme:dark){#keyError{color:#ffb4ab}}
+.secondary{width:100%}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Super E10</h1>
+  <div class="actions">
+    <button class="icon" id="refresh" aria-label="Aktualisieren"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 4.3M20 4v7h-7"/></svg></button>
+    <button class="icon" id="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  </div>
+</header>
+<div id="status" role="status"></div>
+<div class="radius" role="group" aria-label="Umkreis">
+  <button data-r="5">5 km</button><button data-r="10">10 km</button><button data-r="25">25 km</button>
+</div>
+<div class="notice" id="demo" hidden>Beispielpreise, nicht echt. <button id="demoKey">Schlüssel eingeben</button></div>
+<div class="notice" id="problem" role="alert" hidden></div>
+<div id="list"></div>
+<footer>Entfernung als Luftlinie. Preise: <a href="https://www.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> / MTS-K, CC BY 4.0</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle">Schlüssel</h2>
+  <p>Den Tankerkönig-Schlüssel hier einmal einfügen. Er wird nur auf diesem Gerät gespeichert.</p>
+  <label for="key">Tankerkönig-Schlüssel</label>
+  <input id="key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <div id="keyError" role="alert"></div>
+  <button class="primary" id="save">Speichern</button>
+  <button class="secondary" id="remove">Schlüssel löschen</button>
+  <button class="secondary" id="close">Abbrechen</button>
+</dialog>
+
+<script>
+'use strict';
+const API = 'https://creativecommons.tankerkoenig.de/json/list.php';
+const MIN_GAP = 60000;            // Vorgabe Tankerkönig: höchstens 1 Abfrage pro Minute
+const FALLBACK = {lat: 48.7758, lng: 9.1829}; // Stuttgart Mitte, nur für Beispielpreise
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem('bp.' + k)); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem('bp.' + k, JSON.stringify(v)); return true; } catch { return false; } },
+  del(k){ try { localStorage.removeItem('bp.' + k); } catch {} }
+};
+let key = store.get('key') || '';
+let radius = [5, 10, 25].includes(store.get('radius')) ? store.get('radius') : 5;
+let data = key ? store.get('data') : null;   // {t, pos, stations}
+let lastTry = store.get('lastTry') || 0;
+let loading = false, showClosed = false;
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const time = t => new Date(t).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+const kmText = d => d.toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' km';
+function km(a, b){
+  const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2), y = Math.sin((b.lng - a.lng) * r / 2);
+  return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a.lat * r) * Math.cos(b.lat * r) * y * y));
+}
+function priceEl(p){
+  const m = Math.round(p * 1000), e = el('div', 'price', Math.floor(m / 1000) + ',' + String(Math.floor(m / 10) % 100).padStart(2, '0'));
+  e.append(el('sup', '', m % 10)); e.setAttribute('aria-label', p.toFixed(3).replace('.', ',') + ' Euro'); return e;
+}
+const title = s => (s || '').toLowerCase().replace(/(^|[\s\-\/(.])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+
+function problem(text){ $('problem').textContent = text || ''; $('problem').hidden = !text; }
+function status(){
+  $('status').textContent = loading ? (data ? 'Stand ' + time(data.t) + ', wird aktualisiert …' : 'Suche Tankstellen …')
+    : data ? 'Stand ' + (new Date(data.t).toDateString() === new Date().toDateString() ? '' : new Date(data.t).toLocaleDateString('de-DE') + ', ') + time(data.t) : '';
+  $('refresh').classList.toggle('busy', loading);
+}
+function station(s, best){
+  const a = el('a', 'station');
+  a.href = 'https://maps.apple.com/?daddr=' + s.lat + ',' + s.lng + '&dirflg=d';
+  a.append(el('div', 'name', s.name));
+  a.append(s.price ? priceEl(s.price) : el('div', 'right dist', 'kein Preis'));
+  a.append(el('div', 'addr', s.addr));
+  const r = el('div', 'right');
+  r.append(el('div', 'dist', kmText(s.dist)));
+  a.append(r);
+  if (best) a.append(el('div', 'go', 'Route starten'));
+  return a;
+}
+function render(){
+  document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.r) === radius));
+  $('demo').hidden = !!key;
+  status();
+  const box = $('list'); box.replaceChildren();
+  if (!data) return;
+  const near = data.stations.filter(s => s.dist <= radius);
+  const open = near.filter(s => s.open && s.price).sort((a, b) => a.price - b.price || a.dist - b.dist);
+  const rest = near.filter(s => !(s.open && s.price)).sort((a, b) => a.dist - b.dist);
+  if (open.length){
+    const b = el('div', 'best'); b.append(station(open[0], true)); box.append(b);
+    if (open.length > 1){ const ul = el('ul'); open.slice(1).forEach(s => { const li = el('li'); li.append(station(s)); ul.append(li); }); box.append(ul); }
+  } else {
+    const e = el('div', 'empty'); e.append(el('p', '', 'Keine offene Tankstelle mit E10-Preis im Umkreis von ' + radius + ' km.'));
+    if (radius < 25){ const b = el('button', 'primary', 'Umkreis vergrößern'); b.onclick = () => setRadius(radius === 5 ? 10 : 25); e.append(b); }
+    box.append(e);
+  }
+  if (rest.length){
+    const m = el('button', 'more', (showClosed ? 'Ausblenden: ' : 'Anzeigen: ') + rest.length + ' geschlossen oder ohne Preis');
+    m.setAttribute('aria-expanded', showClosed);
+    m.onclick = () => { showClosed = !showClosed; render(); }; box.append(m);
+    if (showClosed){ const ul = el('ul', 'closed'); rest.forEach(s => { const li = el('li'); li.append(station(s)); ul.append(li); }); box.append(ul); }
+  }
+}
+function setRadius(r){ radius = r; store.set('radius', r); render(); }
+
+function locate(){
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) return no({code: 2});
+    navigator.geolocation.getCurrentPosition(p => ok({lat: p.coords.latitude, lng: p.coords.longitude}), no,
+      {enableHighAccuracy: false, timeout: 10000, maximumAge: 60000});
+  });
+}
+function demoStations(pos){
+  const d = [[.6,40,1.749],[1.4,200,1.719],[2.1,310,1.729],[2.9,95,1.759],[3.8,160,1.709],[4.4,20,1.739],[4.7,250,null],[6.8,70,1.699],[8.9,280,1.719],[13,140,1.689],[21,330,1.679]];
+  return d.map(([dist, w, price], i) => ({
+    name: 'Beispiel-Tankstelle ' + (i + 1), addr: 'Musterstraße ' + (i * 7 + 3) + ', Musterort', price, open: price !== null,
+    lat: pos.lat + dist / 111.2 * Math.cos(w * Math.PI / 180), lng: pos.lng + dist / 111.2 * Math.sin(w * Math.PI / 180) / Math.cos(pos.lat * Math.PI / 180), dist
+  }));
+}
+async function fetchStations(pos){
+  // Immer 25 km laden und auf dem Gerät eingrenzen: Umkreiswechsel braucht so keine neue Abfrage.
+  const q = new URLSearchParams({lat: pos.lat.toFixed(4), lng: pos.lng.toFixed(4), rad: 25, sort: 'dist', type: 'e10', apikey: key});
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch(API + '?' + q, {signal: ctl.signal, cache: 'no-store', credentials: 'omit'});
+    let j = null; try { j = await res.json(); } catch {}
+    if (!j || !j.ok) throw {api: (j && j.message) || 'Fehler ' + res.status};
+    return j.stations.map(s => ({
+      name: title(s.brand) || title(s.name) || 'Tankstelle',
+      addr: (title(s.street) + ' ' + (s.houseNumber || '')).trim() + ', ' + title(s.place),
+      price: typeof s.price === 'number' && s.price > 0 ? s.price : (typeof s.e10 === 'number' && s.e10 > 0 ? s.e10 : null),
+      open: !!s.isOpen, lat: s.lat, lng: s.lng, dist: km(pos, s)
+    }));
+  } finally { clearTimeout(t); }
+}
+async function load(manual){
+  if (loading) return;
+  const wait = MIN_GAP - (Date.now() - lastTry);
+  if (key && wait > 0 && wait <= MIN_GAP){
+    if (manual || !data) problem('Tankerkönig erlaubt eine Abfrage pro Minute. Bitte in ' + Math.ceil(wait / 1000) + ' Sekunden erneut tippen.');
+    return;
+  }
+  loading = true; problem(''); status();
+  const usedKey = key;
+  try {
+    let pos;
+    try { pos = await locate(); }
+    catch (e) {
+      if (!usedKey) pos = FALLBACK;
+      else throw {geo: e && e.code};
+    }
+    let stations;
+    if (usedKey){ lastTry = Date.now(); store.set('lastTry', lastTry); stations = await fetchStations(pos); }
+    else stations = demoStations(pos);
+    if (usedKey === key){ data = {t: Date.now(), pos, stations}; if (key) store.set('data', data); }
+  } catch (e) {
+    problem((e.geo === 1 ? 'Standort nicht freigegeben. Bitte in den iPhone-Einstellungen für diese App erlauben.'
+      : e.geo ? 'Standort nicht gefunden. Bitte erneut versuchen.'
+      : e.api ? 'Tankerkönig meldet: ' + e.api
+      : 'Keine Verbindung zu Tankerkönig. Bitte erneut versuchen.') + (data ? ' Angezeigt werden die letzten Preise.' : ''));
+  } finally { loading = false; render(); }
+}
+
+document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => setRadius(Number(b.dataset.r)));
+$('refresh').onclick = () => load(true);
+const openDlg = () => { $('key').value = key; $('keyError').textContent = ''; $('remove').hidden = !key; $('dlg').showModal(); };
+$('settings').onclick = $('demoKey').onclick = openDlg;
+$('close').onclick = () => $('dlg').close();
+$('remove').onclick = () => { key = ''; data = null; ['key', 'data', 'lastTry'].forEach(store.del); lastTry = 0; $('dlg').close(); problem(''); render(); load(); };
+$('save').onclick = () => {
+  const v = $('key').value.trim().toLowerCase();
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v)){ $('keyError').textContent = 'Das ist kein vollständiger Schlüssel. Er hat 36 Zeichen mit Bindestrichen.'; return; }
+  if (!store.set('key', v)){ $('keyError').textContent = 'Speichern auf diesem Gerät nicht möglich.'; return; }
+  if (v !== key){ key = v; data = null; lastTry = 0; store.del('data'); }
+  $('dlg').close(); render(); load();
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && data && Date.now() - data.t > MIN_GAP) load(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+render(); load();
+</script>
+</body>
+</html>
