@@ -79,6 +79,13 @@ input{width:100%;font:16px ui-monospace,Menlo,monospace;padding:12px;border:2px 
 .best .right{font-size:15px}
 .p0 a.station{background:#008a00}.p1 a.station{background:#ffc40d}.p2 a.station{background:#c50f1f}
 .p1 a.station,.p1 a.station *{color:#000}
+a.land{display:block;padding:12px 14px;margin-top:6px;color:#fff;text-decoration:none}
+a.land:active{opacity:.6}
+a.land b{display:block;font-size:22px;font-weight:300;line-height:1.2}
+a.land span{font-size:14px}
+.at{background:#0072c6}.ch{background:#7b2fbf}.hu{background:#00707a}
+dialog h2+a.land{margin-top:0}
+dialog .secondary+h2{margin-top:14px}
 </style>
 </head>
 <body>
@@ -109,6 +116,8 @@ input{width:100%;font:16px ui-monospace,Menlo,monospace;padding:12px;border:2px 
   <button class="primary" id="save">Speichern</button>
   <button class="secondary" id="remove">Schlüssel löschen</button>
   <button class="secondary" id="close">Abbrechen</button>
+  <h2>Preise im Ausland</h2>
+  <div id="lands"></div>
 </dialog>
 
 <script>
@@ -162,12 +171,24 @@ function station(s, best, base){
   if (best) a.append(el('div', 'go', 'Navigation starten'));
   return a;
 }
+// Fremde Preisdaten dürfen nicht in die App, deshalb nur Links zu den jeweiligen Seiten.
+const LANDS = [['at', 'Österreich', 'Spritpreisrechner der E-Control', 'https://www.spritpreisrechner.at/'],
+  ['ch', 'Schweiz', 'Benzinpreis-Radar des TCS', 'https://benzin.tcs.ch/de'],
+  ['hu', 'Ungarn', 'holtankoljak.hu', 'https://holtankoljak.hu/']];
+const lands = () => LANDS.map(([c, name, site, url]) => {
+  const a = el('a', 'land ' + c); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  a.append(el('b', '', name), el('span', '', site)); return a;
+});
 function render(){
   document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.r) === radius));
   $('demo').hidden = !!key;
   status();
   const box = $('list'); box.replaceChildren();
   if (!data) return;
+  if (!data.stations.length){
+    const e = el('div', 'empty'); e.append(el('p', '', 'Hier gibt es keine Preise. Die App kennt nur Tankstellen in Deutschland.'));
+    box.append(e, el('h2', '', 'Preise im Ausland'), ...lands()); return;
+  }
   const near = data.stations.filter(s => s.dist <= radius);
   const open = near.filter(s => s.open && s.price).sort((a, b) => a.price - b.price || a.dist - b.dist);
   const rest = near.filter(s => !(s.open && s.price)).sort((a, b) => a.dist - b.dist);
@@ -253,6 +274,7 @@ document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => setRadius(N
 $('refresh').onclick = () => load(true);
 const openDlg = () => { $('key').value = key; $('keyError').textContent = ''; $('remove').hidden = !key; $('dlg').showModal(); };
 $('settings').onclick = $('demoKey').onclick = openDlg;
+$('lands').append(...lands());
 $('close').onclick = () => $('dlg').close();
 $('remove').onclick = () => { key = ''; data = null; ['key', 'data', 'lastTry'].forEach(store.del); lastTry = 0; $('dlg').close(); problem(''); render(); load(); };
 $('save').onclick = () => {
