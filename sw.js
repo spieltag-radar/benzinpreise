@@ -1,5 +1,5 @@
 // Hält nur die App-Hülle vor, damit sie sofort startet. Preise werden nie hier gespeichert.
-const CACHE = 'benzinpreise-v2';
+const CACHE = 'benzinpreise-v3';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
